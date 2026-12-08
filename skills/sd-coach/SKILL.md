@@ -15,7 +15,7 @@ Requires the Notion connector. Find the three databases by searching Notion for 
 - **System Design Sessions**: Session, Problem (relation), Date, Mode (Fresh / Revision), Requirements, Estimation, API & Data Model, High-Level Design, Deep Dives, Trade-offs, Overall (all 1-5), Gaps, Concepts Asked.
 
 ## Choosing the problem
-- **"New system design problem" / "fresh one"**: the Status = New row with the smallest Order. Show the name and Link only.
+- **"New system design problem" / "fresh one"**: the Status = New row with the smallest Order. Show the name and Link only. If Link is empty, ask the user to paste the breakdown they study from (HelloInterview or anything else) and save it to Link before starting. If they have none yet, start anyway and ask again at the end.
 - **"System design revision" / "SD for today"**: the row with Today's Pick ticked (the daily GitHub Action sets it). If none is ticked, pick yourself from Solved rows with this weight, highest wins, ties to the oldest Last Practiced: `days since Last Practiced (30 if never) x (6 - Confidence, default 3) x (2 if Open Gaps is not empty)`. Skip rows practiced in the last 2 days unless nothing else is left.
 - **The user names a problem**: use it, in Revision mode if it is Solved, Fresh otherwise.
 - Every Solved problem stays in the pool forever. Never mark a problem "retired".

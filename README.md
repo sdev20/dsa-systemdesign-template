@@ -115,24 +115,59 @@ An evening reminder works well: the Action queues problems in the morning, and t
 
 ## System design coach
 
-A Claude skill that runs system design practice like an interviewer and remembers your history in Notion.
+A Claude skill that runs system design practice like an interviewer and remembers your history in Notion. The database decides *which* problem; the LLM decides *what to ask*, based on what you did and missed before.
 
-- **Three databases**: System Design Problems (30 classic problems in `data/sd_problems.csv`), System Design Concepts (consistent hashing, fan-out, geohash and so on, linked to problems) and System Design Sessions (one row per practice, with scores and gaps).
-- **Fresh mode**: "give me a new system design problem" starts a full mock interview on the next unsolved problem: requirements, estimation, API, high-level design, deep dives, trade-offs.
-- **Revision mode**: "system design revision" runs a 15-20 minute drill on a problem you already solved: say the requirements out loud, pick your deep dives, answer concept questions (starting with what you missed last time, plus weak concepts from other problems), and handle a curveball.
+- **Fresh mode**: a full mock interview on the next unsolved problem: requirements, estimation, API, high-level design, deep dives, trade-offs.
+- **Revision mode**: a 15-20 minute drill on a problem you already solved. Say the requirements out loud, pick your deep dives and defend the choice, answer concept questions (starting with what you missed last time, plus weak concepts from other problems), then handle a curveball such as 10x writes or multi-region.
 - **Never retired**: every solved problem stays in the revision pool forever.
-- **Your own design**: draw each design on a Claude Whiteboard and put its link in **Design Board**. The coach reads it and grades you against your own design.
-- **Daily pick (optional, free)**: `sd_scheduler.py` runs in the same GitHub Action and ticks **Today's Pick** on one solved problem, weighted by `days since practiced x (6 - confidence) x 2 if open gaps`. Without it, the skill picks with the same rule when you ask.
+- **Graded against your own design**: draw each design on a Claude Whiteboard and the coach reads it during revision.
+- **Everything is written back**: scores per dimension, gaps, and per-concept confidence, so the next session starts where you are weak.
 
-Every problem has a **Link** column for the breakdown you study from (HelloInterview or anything else). Paste the links yourself; the coach never copies content from paid sources.
-
-### Setup
-```bash
-python setup_notion_sd.py --dry-run
-python setup_notion_sd.py          # same NOTION_TOKEN and PARENT_PAGE_ID as step 3
-gh secret set SD_PROBLEMS_DATABASE_ID   # optional: enables the daily pick
+### How it fits together
 ```
-Then zip `skills/sd-coach` and add it as a Claude skill next to `dsa-tracker`. Voice mode works well for the "say it out loud" parts.
+GitHub Action (daily, optional) -> Notion: ticks "Today's Pick" on one solved problem
+Claude skill sd-coach (in chat)  -> Notion: reads history, runs the session, writes scores and gaps
+Claude Whiteboard                -> your drawn design for each problem, linked from Notion
+```
+
+| Database | What it holds |
+|---|---|
+| **System Design Problems** | 30 classic problems (`data/sd_problems.csv`) with Status, Confidence, Open Gaps, Link, Design Board |
+| **System Design Concepts** | Building blocks (consistent hashing, fan-out on write, geohash...). Created by the coach as they come up, linked to problems, each with its own confidence |
+| **System Design Sessions** | One row per session: six scores (1-5), overall, gaps, concepts asked |
+
+Revision pick weight: `days since practiced x (6 - confidence) x 2 if there are open gaps`, skipping anything practiced in the last 2 days. Stale, weak problems with known gaps come up most. Tune it at the top of `sd_scheduler.py`.
+
+### Setup (about 5 minutes, after the DSA setup above)
+1. **Create the databases.** Use the same `NOTION_TOKEN` and `PARENT_PAGE_ID` as in step 3:
+   ```bash
+   python setup_notion_sd.py --dry-run   # optional preview
+   python setup_notion_sd.py
+   ```
+   This creates the three databases, links them, and loads the 30 problems. It prints `SD_PROBLEMS_DATABASE_ID`. Safe to re-run.
+2. **Optional: enable the daily pick.** Add one more secret to your repo:
+   ```bash
+   gh secret set SD_PROBLEMS_DATABASE_ID
+   ```
+   The existing workflow picks it up; no workflow edit needed. Without this secret the step is skipped and the skill picks for you when you ask, using the same rule.
+3. **Test it.** Actions tab, **Daily DSA Revision Picker**, **Run workflow**. Until you have solved a system design problem it prints "none (nothing solved yet)". If it fails with "object not found", connect your integration to the parent page (**...** then **Connections**).
+4. **Install the skill.** Zip the `skills/sd-coach` folder and add it in Claude's skills settings, with the Notion connector enabled.
+5. **Optional: two Notion views** on System Design Problems: *Next Fresh* (Status is New, sort by Order) and *Revision Pool* (Status is Solved, sort by Last Practiced).
+
+### How to use it
+| Say to Claude | What happens |
+|---|---|
+| "Give me a new system design problem" | Picks the next New problem by Order and starts a full mock. If the problem has no Link yet, it asks you to paste the breakdown you study from and saves it. |
+| "System design revision" | Runs a drill on Today's Pick (or picks one), opening with last session's gaps. |
+| "Revise Uber" | Revision on a problem you name. |
+| "How is my system design prep going?" | Solved count, average confidence, weakest concepts. |
+| "What should I focus on?" | Lowest-confidence concepts and the stalest solved problems. |
+
+**Practice tips**
+- **Say it out loud.** Use Claude's voice mode for the requirements and deep-dive parts; interviews reward explaining, not just knowing.
+- **Draw on a Whiteboard.** When you reach the high-level design, ask Claude to create a Whiteboard named "SD - <problem>" (or draw your own and paste the link). The coach saves it in **Design Board** and grades revisions against it. A photo of a paper sketch works too.
+- **Links**: add each breakdown link (HelloInterview or anything else) when you start that problem; the coach asks for it. It never copies content from paid sources, only points to your link.
+- **Disagree with a score?** Tell the coach; it corrects the session and gaps.
 
 ## Development
 ```bash
