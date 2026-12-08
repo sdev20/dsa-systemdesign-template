@@ -165,7 +165,7 @@ Revision pick weight: `days since practiced x (6 - confidence) x 2 if there are 
 
 **Practice tips**
 - **Say it out loud.** Use Claude's voice mode for the requirements and deep-dive parts; interviews reward explaining, not just knowing.
-- **Draw on a Whiteboard.** When you reach the high-level design, ask Claude to create a Whiteboard named "SD - <problem>" (or draw your own and paste the link). The coach saves it in **Design Board** and grades revisions against it. A photo of a paper sketch works too.
+- **Draw on a Whiteboard.** The coach creates a Claude Whiteboard named "SD - <problem>" when a session starts (empty sections for requirements, estimates, API, high-level design and deep dives), links it in **Design Board**, and grades revisions against what you draw. It never fills in the answers. A photo of a paper sketch works too.
 - **Links**: add each breakdown link (HelloInterview or anything else) when you start that problem; the coach asks for it. It never copies content from paid sources, only points to your link.
 - **Disagree with a score?** Tell the coach; it corrects the session and gaps.
 

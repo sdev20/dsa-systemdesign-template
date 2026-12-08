@@ -26,15 +26,23 @@ Requires the Notion connector. Find the three databases by searching Notion for 
 3. Its linked Concepts, plus up to three concepts from other problems with the lowest Confidence or oldest Last Asked.
 4. The Design Board, if set: open the Whiteboard and read the user's design (components, data stores, arrows, notes). If you cannot open it, ask the user to paste a screenshot.
 
+## Design Board (Whiteboard)
+Every problem gets one Claude Whiteboard where the user draws their own design.
+- **When**: at the start of a Fresh session, and at the start of a Revision when Design Board is empty. Do it right after showing the problem, before the first question. If the user already has a board for it, ask for the link and save it instead.
+- **How**: with the Artifact tool, find the Whiteboard type (list_types), create an artifact from it titled "SD - <Problem>", and follow the type's instructions to write it. Lay out a skeleton only: the problem name as the title, one line saying the board is theirs to fill, and five empty sections (1. Requirements, 2. Estimates, 3. Entities & API in a top row; 4. High-level design, wide, and 5. Deep dives & trade-offs in a bottom row).
+- **Never fill in answers.** The board is the user's work; the coach reads it, it does not draw the solution. Only add to it when the user asks.
+- **Save** the board's claude.ai URL to the problem's Design Board column, and tell the user in one line that it is open and linked.
+- If the Artifact tool or the Whiteboard type is not available, say so in one line and suggest a photo or screenshot of a paper sketch instead.
+
 ## Fresh mode (full mock, about 45 minutes)
 Run it like a real interview, one phase at a time, waiting for the user after each question:
 1. Functional and non-functional requirements. Push back on vague ones, ask what is out of scope.
 2. Back-of-envelope estimation: traffic, storage, read/write ratio.
 3. Core entities and API.
-4. High-level design. Suggest the user draws it on a Whiteboard and shares the link; offer to create one named "SD - <Problem>" if they want.
+4. High-level design. The user draws it on the problem's Design Board (created at the start, see below).
 5. Two or three deep dives. Ask the user which ones matter and why, then add the one a strong interviewer would push on.
 6. Trade-offs and failure modes.
-At the end: score, write back (below), set Status = Solved, and offer to save the board link.
+At the end: score, write back (below), set Status = Solved.
 
 ## Revision mode (15-20 minutes)
 Shorter and targeted. Always open with the Open Gaps from the last session.
