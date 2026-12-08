@@ -1,0 +1,31 @@
+order,problem,category
+1,URL Shortener,Foundations
+2,Rate Limiter,Infrastructure
+3,Distributed Cache,Infrastructure
+4,File Storage and Sync (Dropbox),Storage
+5,Event Ticket Booking (Ticketmaster),Booking & Transactions
+6,News Feed,Feeds & Social
+7,Chat App (WhatsApp),Real-time
+8,Ride Sharing (Uber),Geo & Location
+9,Proximity Search (Yelp),Geo & Location
+10,Video Streaming (YouTube),Media
+11,Web Crawler,Data Processing
+12,Ad Click Aggregator,Data Processing
+13,Top-K Leaderboard,Data Processing
+14,Live Comments,Real-time
+15,Collaborative Editor (Google Docs),Collaboration
+16,Dating App (Tinder),Geo & Location
+17,Online Judge (LeetCode),Infrastructure
+18,Online Auction,Booking & Transactions
+19,Payment System,Booking & Transactions
+20,Notification Service,Infrastructure
+21,Distributed Job Scheduler,Infrastructure
+22,Search Autocomplete,Search
+23,Post Search,Search
+24,Photo Sharing (Instagram),Feeds & Social
+25,Fitness Tracker (Strava),Data Processing
+26,Price Tracker,Data Processing
+27,Metrics and Alerting,Infrastructure
+28,Distributed Message Queue,Infrastructure
+29,Hotel Reservation,Booking & Transactions
+30,Maps and Navigation,Geo & Location

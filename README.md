@@ -1,6 +1,8 @@
-# DSA revision tracker
+# DSA + system design tracker
 
-A 75-day DSA study plan in Notion, with an automatic daily revision queue, a Claude skill so you can update everything by chatting instead of editing Notion by hand, and an optional claude reminder.
+Two interview-prep tools in one repo, both in Notion: a 75-day DSA study plan (below) and an LLM-driven [system design coach](#system-design-coach).
+
+The DSA part is a 75-day study plan in Notion, with an automatic daily revision queue, a Claude skill so you can update everything by chatting instead of editing Notion by hand, and an optional claude reminder.
 
 - **Plan stays put.** Your current plan day only advances when you solve the problems. Miss a week and nothing shifts.
 - **Revision follows the calendar.** Every morning a GitHub Action picks 3 problems you have already solved. Harder problems come up more often, and problems you needed a hint on come up more often still. It runs forever, so it keeps working after day 75.
@@ -111,6 +113,27 @@ An evening reminder works well: the Action queues problems in the morning, and t
 - Difficulty is LeetCode's rating. Edit the **Difficulty** column in Notion if you disagree.
 - `setup_notion.py` is covered by tests against a mocked Notion API, but its first real run against Notion is yours. If Notion rejects something, the script prints the API's error message; please open an issue with it.
 
+## System design coach
+
+A Claude skill that runs system design practice like an interviewer and remembers your history in Notion.
+
+- **Three databases**: System Design Problems (30 classic problems in `data/sd_problems.csv`), System Design Concepts (consistent hashing, fan-out, geohash and so on, linked to problems) and System Design Sessions (one row per practice, with scores and gaps).
+- **Fresh mode**: "give me a new system design problem" starts a full mock interview on the next unsolved problem: requirements, estimation, API, high-level design, deep dives, trade-offs.
+- **Revision mode**: "system design revision" runs a 15-20 minute drill on a problem you already solved: say the requirements out loud, pick your deep dives, answer concept questions (starting with what you missed last time, plus weak concepts from other problems), and handle a curveball.
+- **Never retired**: every solved problem stays in the revision pool forever.
+- **Your own design**: draw each design on a Claude Whiteboard and put its link in **Design Board**. The coach reads it and grades you against your own design.
+- **Daily pick (optional, free)**: `sd_scheduler.py` runs in the same GitHub Action and ticks **Today's Pick** on one solved problem, weighted by `days since practiced x (6 - confidence) x 2 if open gaps`. Without it, the skill picks with the same rule when you ask.
+
+Every problem has a **Link** column for the breakdown you study from (HelloInterview or anything else). Paste the links yourself; the coach never copies content from paid sources.
+
+### Setup
+```bash
+python setup_notion_sd.py --dry-run
+python setup_notion_sd.py          # same NOTION_TOKEN and PARENT_PAGE_ID as step 3
+gh secret set SD_PROBLEMS_DATABASE_ID   # optional: enables the daily pick
+```
+Then zip `skills/sd-coach` and add it as a Claude skill next to `dsa-tracker`. Voice mode works well for the "say it out loud" parts.
+
 ## Development
 ```bash
 python -m unittest discover -s tests -t .
@@ -125,4 +148,8 @@ python -m unittest discover -s tests -t .
 | `data/plan.md` | Human-readable day-by-day plan |
 | `skills/dsa-tracker/SKILL.md` | Claude skill for updating and querying the tracker |
 | `prompts/daily-reminder.md`, `render_reminder_prompt.py` | Reminder prompt template and renderer |
-| `.github/workflows/dsa_scheduler.yml` | The daily workflow |
+| `.github/workflows/dsa_scheduler.yml` | The daily workflow (DSA picker, plus the system design pick when configured) |
+| `sd_scheduler.py` | Daily system design pick |
+| `setup_notion_sd.py` | One-time creation of the three system design databases |
+| `data/sd_problems.csv` | The 30 system design problems |
+| `skills/sd-coach/SKILL.md` | Claude skill: system design interviewer and grader |
